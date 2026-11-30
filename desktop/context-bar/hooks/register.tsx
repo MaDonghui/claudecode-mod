@@ -17,10 +17,8 @@ const FIVE_MIN = 300_000
 const ONE_HOUR = 3_600_000
 
 const COPIED_COLOR = '#4caf6e'
-// The chip the desktop draws under a hovered plain button, and the band's own
-// colour: the label's rounded border is the band's at rest, the chip's on hover,
-// so icon and name light as one rounded chip.
-const CHIP_HOVER = '#333333'
+// The band's own colour: a hovered label keeps it, no chip, and lights its
+// icon and name together instead.
 const BAND_BG = '#252425'
 
 // Prompt-cache warmth, 0 to 1, shown as the bar's colour: full colour while
@@ -157,13 +155,16 @@ function copiedNote(color: string, what: string) {
 // A branch icon, in the dim label's grey: a trunk, a side branch curving
 // off it, a node at each end. A Button holds only text, so it sits beside;
 // it is part of the name, gone while the copied note shows.
-const BRANCH_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'
+const iconSvg = (paths: string, color: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`
+const BRANCH_PATHS =
+  '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'
 // Outside a repository the label is the folder: a folder icon, same style.
-const FOLDER_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>'
+const FOLDER_PATHS =
+  '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>'
+// The dim label's grey at rest, the full label's on hover.
+const ICON_DIM = '#a3a3a3'
+const ICON_LIT = '#ececec'
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -221,6 +222,7 @@ export const register: Register = on => {
     const cwd = await $.session.cwd()
     // The branch; outside a repository, the folder's name.
     const branch = await read($, branchAtom)
+    const paths = branch ? BRANCH_PATHS : FOLDER_PATHS
     const label = branch ?? cwd.split('/').filter(Boolean).pop() ?? cwd
     const { Box, Text, Svg, Button } = $.ui.resolve(e)
 
@@ -230,26 +232,17 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="row" alignItems="center">
-        {/* The icon and the name are one control: hovering either lights both
-            on one chip, the same inset as Compact's on the right. */}
-        <Box
-          key="label"
-          flexDirection="row"
-          alignItems="center"
-          gap={0.5}
-          paddingLeft={0.5}
-          borderStyle="round"
-          borderColor={BAND_BG}
-          hover={{ scope: 'label', backgroundColor: CHIP_HOVER, borderColor: CHIP_HOVER }}
-        >
+        {/* The icon and the name are one control: hovering either brightens
+            both; no chip, so the row keeps its height. */}
+        <Box key="label" flexDirection="row" alignItems="center" gap={0.5}>
           {!isCopied && (
-            <Svg
-              key="label-icon"
-              alt={branch ? 'Branch' : 'Folder'}
-              width={12}
-              height={12}
-              source={branch ? BRANCH_ICON : FOLDER_ICON}
-            />
+            <Box key="label-icon">
+              <Svg alt={branch ? 'Branch' : 'Folder'} width={12} height={12} source={iconSvg(paths, ICON_DIM)} />
+              {/* The lit icon, laid over the dim one and shown on hover. */}
+              <Box position="absolute" top={0} left={0} display="none" hover={{ scope: 'label', display: 'flex' }}>
+                <Svg alt="" width={12} height={12} source={iconSvg(paths, ICON_LIT)} />
+              </Box>
+            </Box>
           )}
           {isCopied ? (
             <Box key="copied">
@@ -265,7 +258,7 @@ export const register: Register = on => {
               key="branch"
               plain
               dimColor
-              hover={{ scope: 'label', backgroundColor: CHIP_HOVER, dimColor: false }}
+              hover={{ scope: 'label', backgroundColor: BAND_BG, dimColor: false }}
               onPress={async () => {
                 // The branch name; outside a repository, the folder's path.
                 const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
