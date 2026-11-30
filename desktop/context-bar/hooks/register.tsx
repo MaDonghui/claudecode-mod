@@ -17,8 +17,11 @@ const FIVE_MIN = 300_000
 const ONE_HOUR = 3_600_000
 
 const COPIED_COLOR = '#4caf6e'
-// The chip the desktop draws under a hovered plain button.
+// The chip the desktop draws under a hovered plain button, and the band's own
+// colour: the label's rounded border is the band's at rest, the chip's on hover,
+// so icon and name light as one rounded chip.
 const CHIP_HOVER = '#333333'
+const BAND_BG = '#252425'
 
 // Prompt-cache warmth, 0 to 1, shown as the bar's colour: full colour while
 // at least a third of the TTL is left (20 of 60 minutes), fading to grey
@@ -223,7 +226,7 @@ export const register: Register = on => {
 
     // Compact as the desktop's native button (a plain one shows only on hover),
     // the bar's colour says the cache; no tray border, so the row stays low.
-    const tray = { paddingLeft: 0, paddingRight: 0.5 } as const
+    const tray = { paddingLeft: 0, paddingRight: 0 } as const
 
     return (
       <Box flexDirection="row" alignItems="center">
@@ -235,7 +238,9 @@ export const register: Register = on => {
           alignItems="center"
           gap={0.5}
           paddingLeft={0.5}
-          hover={{ scope: 'label', backgroundColor: CHIP_HOVER }}
+          borderStyle="round"
+          borderColor={BAND_BG}
+          hover={{ scope: 'label', backgroundColor: CHIP_HOVER, borderColor: CHIP_HOVER }}
         >
           {!isCopied && (
             <Svg
