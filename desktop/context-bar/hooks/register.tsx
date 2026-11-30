@@ -34,7 +34,16 @@ function fade(hex: string, warmth: number) {
   const g = (n >> 8) & 255
   const b = n & 255
   const grey = 0.3 * r + 0.59 * g + 0.11 * b
-  return '#' + [r, g, b].map(c => Math.round(grey + (c - grey) * warmth).toString(16).padStart(2, '0')).join('')
+  return (
+    '#' +
+    [r, g, b]
+      .map(c =>
+        Math.round(grey + (c - grey) * warmth)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  )
 }
 
 async function refresh($: EngineInterface, withBreakdown = false) {
@@ -82,9 +91,18 @@ const BAR_H = 5
 const GAP = 2.5
 
 // The native panel's order: messages first, the buffer last.
-const ORDER = ['Messages', 'MCP tools', 'System tools', 'System prompt', 'Skills', 'Memory files', 'MCP server instructions', 'Since last update']
-const rank = (name: string, kind: string) => (kind === 'buffer' ? 99 : ORDER.indexOf(name) === -1 ? 50 : ORDER.indexOf(name))
-
+const ORDER = [
+  'Messages',
+  'MCP tools',
+  'System tools',
+  'System prompt',
+  'Skills',
+  'Memory files',
+  'MCP server instructions',
+  'Since last update',
+]
+const rank = (name: string, kind: string) =>
+  kind === 'buffer' ? 99 : ORDER.indexOf(name) === -1 ? 50 : ORDER.indexOf(name)
 
 // The native panel's segmented bar: neighbouring categories of one colour
 // merge into one segment (the greys), each segment softly rounded, a gap
@@ -117,7 +135,6 @@ function stackedBar(bd: Breakdown | null, pct: number, warmth: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${BAR_W}" height="${BAR_H}" viewBox="0 0 ${BAR_W} ${BAR_H}"><rect width="${BAR_W}" height="${BAR_H}" rx="${BAR_H / 2}" fill="#2c2c2c"/>${rects.join('')}</svg>`
 }
 
-
 // "✓ Branch copied" (or "✓ Path copied"), as an image that fades in, holds and fades out over
 // COPIED_MS: Text can't animate, an Svg's own CSS can. Not a Button, so it
 // draws no chip and no hover.
@@ -131,6 +148,12 @@ function copiedNote(color: string, what: string) {
     '@media (prefers-reduced-motion:reduce){text{animation:none;opacity:1}}'
   return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="16" viewBox="0 0 120 16"><style>${css}</style><text x="8" y="12">✓ ${what} copied</text></svg>`
 }
+
+// A branch icon, in the dim label's grey: a trunk, a side branch curving
+// off it, a node at each end. A Button holds only text, so it sits beside.
+const BRANCH_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -197,30 +220,38 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="row" alignItems="center">
-        {isCopied ? (
-          <Box key="copied">
-            <Svg alt={`${branch ? 'Branch' : 'Path'} copied`} width={120} height={16} source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')} />
-          </Box>
-        ) : (
-          <Button
-            key="branch"
-            plain
-            dimColor
-            onPress={async () => {
-              // The branch name; outside a repository, the folder's path.
-              const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
-              if (!r.isCopied) {
-                $.ui.toast(`Copy failed: ${r.reason}`)
-                return
-              }
-              // Said in the label itself for a moment, no toast.
-              await update($, copiedAtom, () => true)
-              $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
-            }}
-          >
-            <Text size="footnote">{branch ? '⎇ ' : ''}{label}</Text>
-          </Button>
-        )}
+        <Box flexDirection="row" alignItems="center" gap={0.5}>
+          {branch && <Svg key="branch-icon" alt="Branch" width={14} height={14} source={BRANCH_ICON} />}
+          {isCopied ? (
+            <Box key="copied">
+              <Svg
+                alt={`${branch ? 'Branch' : 'Path'} copied`}
+                width={120}
+                height={16}
+                source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
+              />
+            </Box>
+          ) : (
+            <Button
+              key="branch"
+              plain
+              dimColor
+              onPress={async () => {
+                // The branch name; outside a repository, the folder's path.
+                const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
+                if (!r.isCopied) {
+                  $.ui.toast(`Copy failed: ${r.reason}`)
+                  return
+                }
+                // Said in the label itself for a moment, no toast.
+                await update($, copiedAtom, () => true)
+                $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
+              }}
+            >
+              <Text size="footnote">{label}</Text>
+            </Button>
+          )}
+        </Box>
         <Box flexGrow={1} />
         <Box flexDirection="row" alignItems="center" gap={2}>
           {/* The native Context panel's header: "% used" and the totals on one
@@ -232,7 +263,12 @@ export const register: Register = on => {
                 {K(total)} / {K(max)}
               </Text>
             </Box>
-            <Svg alt={`${pct}% of the context window used`} width={BAR_W} height={BAR_H} source={stackedBar(bd, pct, warmth)} />
+            <Svg
+              alt={`${pct}% of the context window used`}
+              width={BAR_W}
+              height={BAR_H}
+              source={stackedBar(bd, pct, warmth)}
+            />
           </Box>
           <Box {...tray} flexDirection="row" alignItems="center" gap={1.5}>
             <Button
