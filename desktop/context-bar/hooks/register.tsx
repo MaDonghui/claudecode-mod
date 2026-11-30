@@ -153,7 +153,7 @@ function copiedNote(color: string, what: string) {
 // off it, a node at each end. A Button holds only text, so it sits beside;
 // it is part of the name, gone while the copied note shows.
 const BRANCH_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'
 
 export const register: Register = on => {
@@ -221,38 +221,36 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="row" alignItems="center">
-        <Box flexDirection="row" alignItems="center" gap={0.5}>
-          {branch && !isCopied && <Svg key="branch-icon" alt="Branch" width={14} height={14} source={BRANCH_ICON} />}
-          {isCopied ? (
-            <Box key="copied">
-              <Svg
-                alt={`${branch ? 'Branch' : 'Path'} copied`}
-                width={120}
-                height={16}
-                source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
-              />
-            </Box>
-          ) : (
-            <Button
-              key="branch"
-              plain
-              dimColor
-              onPress={async () => {
-                // The branch name; outside a repository, the folder's path.
-                const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
-                if (!r.isCopied) {
-                  $.ui.toast(`Copy failed: ${r.reason}`)
-                  return
-                }
-                // Said in the label itself for a moment, no toast.
-                await update($, copiedAtom, () => true)
-                $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
-              }}
-            >
-              <Text size="footnote">{label}</Text>
-            </Button>
-          )}
-        </Box>
+        {branch && !isCopied && <Svg key="branch-icon" alt="Branch" width={12} height={12} source={BRANCH_ICON} />}
+        {isCopied ? (
+          <Box key="copied">
+            <Svg
+              alt={`${branch ? 'Branch' : 'Path'} copied`}
+              width={120}
+              height={16}
+              source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
+            />
+          </Box>
+        ) : (
+          <Button
+            key="branch"
+            plain
+            dimColor
+            onPress={async () => {
+              // The branch name; outside a repository, the folder's path.
+              const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
+              if (!r.isCopied) {
+                $.ui.toast(`Copy failed: ${r.reason}`)
+                return
+              }
+              // Said in the label itself for a moment, no toast.
+              await update($, copiedAtom, () => true)
+              $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
+            }}
+          >
+            <Text size="footnote">{label}</Text>
+          </Button>
+        )}
         <Box flexGrow={1} />
         <Box flexDirection="row" alignItems="center" gap={2}>
           {/* The native Context panel's header: "% used" and the totals on one
