@@ -17,6 +17,8 @@ const FIVE_MIN = 300_000
 const ONE_HOUR = 3_600_000
 
 const COPIED_COLOR = '#4caf6e'
+// The chip the desktop draws under a hovered plain button.
+const CHIP_HOVER = '#333333'
 
 // Prompt-cache warmth, 0 to 1, shown as the bar's colour: full colour while
 // at least a third of the TTL is left (20 of 60 minutes), fading to grey
@@ -153,11 +155,11 @@ function copiedNote(color: string, what: string) {
 // off it, a node at each end. A Button holds only text, so it sits beside;
 // it is part of the name, gone while the copied note shows.
 const BRANCH_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'
 // Outside a repository the label is the folder: a folder icon, same style.
 const FOLDER_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>'
 
 export const register: Register = on => {
@@ -221,48 +223,60 @@ export const register: Register = on => {
 
     // Compact as the desktop's native button (a plain one shows only on hover),
     // the bar's colour says the cache; no tray border, so the row stays low.
-    const tray = { paddingLeft: 0, paddingRight: 1 } as const
+    const tray = { paddingLeft: 0, paddingRight: 0.5 } as const
 
     return (
       <Box flexDirection="row" alignItems="center">
-        {!isCopied && (
-          <Svg
-            key="label-icon"
-            alt={branch ? 'Branch' : 'Folder'}
-            width={12}
-            height={12}
-            source={branch ? BRANCH_ICON : FOLDER_ICON}
-          />
-        )}
-        {isCopied ? (
-          <Box key="copied">
+        {/* The icon and the name are one control: hovering either lights both
+            on one chip, the same inset as Compact's on the right. */}
+        <Box
+          key="label"
+          flexDirection="row"
+          alignItems="center"
+          gap={0.5}
+          paddingLeft={0.5}
+          hover={{ scope: 'label', backgroundColor: CHIP_HOVER }}
+        >
+          {!isCopied && (
             <Svg
-              alt={`${branch ? 'Branch' : 'Path'} copied`}
-              width={120}
-              height={16}
-              source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
+              key="label-icon"
+              alt={branch ? 'Branch' : 'Folder'}
+              width={12}
+              height={12}
+              source={branch ? BRANCH_ICON : FOLDER_ICON}
             />
-          </Box>
-        ) : (
-          <Button
-            key="branch"
-            plain
-            dimColor
-            onPress={async () => {
-              // The branch name; outside a repository, the folder's path.
-              const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
-              if (!r.isCopied) {
-                $.ui.toast(`Copy failed: ${r.reason}`)
-                return
-              }
-              // Said in the label itself for a moment, no toast.
-              await update($, copiedAtom, () => true)
-              $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
-            }}
-          >
-            <Text size="footnote">{label}</Text>
-          </Button>
-        )}
+          )}
+          {isCopied ? (
+            <Box key="copied">
+              <Svg
+                alt={`${branch ? 'Branch' : 'Path'} copied`}
+                width={120}
+                height={16}
+                source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
+              />
+            </Box>
+          ) : (
+            <Button
+              key="branch"
+              plain
+              dimColor
+              hover={{ scope: 'label', backgroundColor: CHIP_HOVER, dimColor: false }}
+              onPress={async () => {
+                // The branch name; outside a repository, the folder's path.
+                const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
+                if (!r.isCopied) {
+                  $.ui.toast(`Copy failed: ${r.reason}`)
+                  return
+                }
+                // Said in the label itself for a moment, no toast.
+                await update($, copiedAtom, () => true)
+                $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
+              }}
+            >
+              <Text size="footnote">{label}</Text>
+            </Button>
+          )}
+        </Box>
         <Box flexGrow={1} />
         <Box flexDirection="row" alignItems="center" gap={2}>
           {/* The native Context panel's header: "% used" and the totals on one
