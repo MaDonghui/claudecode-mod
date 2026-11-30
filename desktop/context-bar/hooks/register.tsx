@@ -209,9 +209,9 @@ export const register: Register = on => {
     const cwd = await $.session.cwd()
     // The branch; outside a repository, the folder's name.
     const branch = await read($, branchAtom)
-    // A branch after a fork symbol; outside a repository, the folder's name
+    // A branch after the branch symbol; outside a repository, the folder's name
     // after a slash, read as a path.
-    const label = branch ? `\u2442 ${branch}` : `/${cwd.split('/').filter(Boolean).pop() ?? ''}`
+    const label = branch ? `\u2387 ${branch}` : `/${cwd.split('/').filter(Boolean).pop() ?? ''}`
     const { Box, Text, Svg, Button } = $.ui.resolve(e)
 
     // Compact as the desktop's native button (a plain one shows only on hover),
