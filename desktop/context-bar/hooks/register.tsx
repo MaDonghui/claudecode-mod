@@ -17,6 +17,8 @@ const FIVE_MIN = 300_000
 const ONE_HOUR = 3_600_000
 
 const COPIED_COLOR = '#4caf6e'
+// The desktop's native button at rest, sampled from the dark theme.
+const BUTTON_REST = '#454545'
 
 // Prompt-cache warmth, 0 to 1, shown as the bar's colour: full colour while
 // at least a third of the TTL is left (20 of 60 minutes), fading to grey
@@ -271,7 +273,12 @@ export const register: Register = on => {
           <Box {...tray} flexDirection="row" alignItems="center" gap={1.5}>
             <Button
               key="compact"
-              label={isCompacting ? 'Compacting…' : 'Compact'}
+              // The label never changes, so the button keeps its width; while
+              // compacting it is dimmed and its hover held at the resting colour,
+              // so it reads as busy, not pressable.
+              label="Compact"
+              dimColor={isCompacting}
+              hover={isCompacting ? { scope: 'compact-busy', backgroundColor: BUTTON_REST, dimColor: true } : undefined}
               onPress={async () => {
                 if (await read($, compactingAtom)) return
                 if (e.props.isWorking) {

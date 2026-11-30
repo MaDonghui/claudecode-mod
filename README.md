@@ -42,6 +42,8 @@ The bar's colour shows how warm the prompt cache is. It keeps full colour while 
 
 ### Compacting
 
+While `/compact` runs, the button dims and stops reacting to the pointer; it keeps its size.
+
 ![Compacting](desktop/context-bar/assets/row-compacting.png)
 
 The images are renders of the mod's layout and colours, not screenshots.
