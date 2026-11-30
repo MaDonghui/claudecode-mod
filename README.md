@@ -12,17 +12,27 @@ A row above the prompt in the Claude Code desktop app.
 
 ![context-bar](desktop/context-bar/assets/row.png)
 
-- **Branch** on the left as `⎇ branch`: the git branch the session is on. Outside a repository it shows the folder's name instead.
-
-  ![Outside a repository](desktop/context-bar/assets/row-folder.png)
-- **Context usage** on the right, drawn like the app's own Context panel: `N% used`, `tokens / window`, and the segmented bar (messages, MCP tools, system tools, the rest, the auto-compact buffer).
+- **Branch** on the left, as `⎇ branch`: the git branch the session is on.
+- **Context usage** on the right, drawn like the app's own Context panel: `N% used`, `tokens / window`, and the segmented bar.
 - **Compact** runs `/compact`. It works between turns; mid-turn it says to wait.
 
-### Copy the branch
+### Branch
 
-Click it to copy the branch name (outside a repository, the folder's full path). The label fades to a confirmation and back; no toast.
+Hover it for the app's own button highlight; click it to copy the branch name. The label fades to a confirmation and back, with no toast.
+
+![Hover](desktop/context-bar/assets/row-hover.png)
 
 ![Branch copied](desktop/context-bar/assets/row-copied.png)
+
+Outside a git repository it shows the folder's name, and a click copies the folder's full path.
+
+![Outside a repository](desktop/context-bar/assets/row-folder.png)
+
+### The bar
+
+Each segment is a share of the context window, in the order and colours of the app's Context panel.
+
+![Legend](desktop/context-bar/assets/legend.png)
 
 ### Cache warmth
 
