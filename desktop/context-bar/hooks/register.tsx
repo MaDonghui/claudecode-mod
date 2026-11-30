@@ -77,7 +77,10 @@ async function refresh($: EngineInterface, withBreakdown = false) {
   await update($, branchAtom, () => branch)
 }
 
-const K = (n: number) => (n >= 1000 ? `${Number((n / 1000).toFixed(1))}K` : `${n}`)
+const K = (n: number) =>
+  n >= 1_000_000 ? `${Number((n / 1_000_000).toFixed(1))}M`
+  : n >= 1000 ? `${Number((n / 1000).toFixed(1))}K`
+  : `${n}`
 
 // Segment colours as the desktop's own Context panel draws them.
 const CATEGORY_COLORS: Record<string, string> = {
