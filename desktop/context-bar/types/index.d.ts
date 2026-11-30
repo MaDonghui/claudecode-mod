@@ -18,6 +18,6 @@ export type Cache = { at: number; ttlMs: number }
 
 declare module 'claude-code' {
   interface PluginState {
-    'context-bar': { snap: Snap | null; cache: Cache | null; now: number; breakdown: Breakdown | null; isCompacting: boolean; isCopied: boolean }
+    'context-bar': { snap: Snap | null; cache: Cache | null; now: number; breakdown: Breakdown | null; isCompacting: boolean; isCopied: boolean; branch: string | null }
   }
 }

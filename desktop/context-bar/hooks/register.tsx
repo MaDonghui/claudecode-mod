@@ -8,8 +8,10 @@ const cacheAtom = atom({ plugin: 'context-bar', key: 'cache' } as const, null)
 const nowAtom = atom({ plugin: 'context-bar', key: 'now' } as const, 0)
 const compactingAtom = atom({ plugin: 'context-bar', key: 'isCompacting' } as const, false)
 const breakdownAtom = atom({ plugin: 'context-bar', key: 'breakdown' } as const, null)
-// True for a moment after the worktree's path is copied: the label says so.
+// True for a moment after the folder's path is copied: the label says so.
 const copiedAtom = atom({ plugin: 'context-bar', key: 'isCopied' } as const, false)
+// The git branch the session's folder is on; null outside a repository.
+const branchAtom = atom({ plugin: 'context-bar', key: 'branch' } as const, null)
 
 const FIVE_MIN = 300_000
 const ONE_HOUR = 3_600_000
@@ -58,6 +60,10 @@ async function refresh($: EngineInterface, withBreakdown = false) {
   }
   const now = await $.clock.now()
   await update($, nowAtom, () => now)
+  // Asked each refresh, so a checkout made mid-session shows within 10s.
+  const copy = await $.vcs.detect({ path: '.' }).catch(() => null)
+  const branch = copy?.branch ?? null
+  await update($, branchAtom, () => branch)
 }
 
 const K = (n: number) => (n >= 1000 ? `${Number((n / 1000).toFixed(1))}K` : `${n}`)
@@ -165,7 +171,7 @@ export const register: Register = on => {
     return result
   })
 
-  // Above the prompt: the worktree (click copies its path) on the left; on the
+  // Above the prompt: the branch (click copies the folder's path) on the left; on the
   // right the native-style usage line, then a tray of Compact and the cache.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.surface !== 'desktop') return next(e)
@@ -180,8 +186,9 @@ export const register: Register = on => {
     const isCompacting = await read($, compactingAtom)
     const isCopied = await read($, copiedAtom)
     const cwd = await $.session.cwd()
-    // A Claude worktree's folder name, else the project folder's.
-    const worktree = cwd.match(/\/\.claude\/worktrees\/([^/]+)/)?.[1] ?? cwd.split('/').filter(Boolean).pop() ?? cwd
+    // The branch; outside a repository, the folder's name.
+    const branch = await read($, branchAtom)
+    const label = branch ?? cwd.split('/').filter(Boolean).pop() ?? cwd
     const { Box, Text, Svg, Button } = $.ui.resolve(e)
 
     // Compact as the desktop's native button (a plain one shows only on hover),
@@ -196,7 +203,7 @@ export const register: Register = on => {
           </Box>
         ) : (
           <Button
-            key="worktree"
+            key="branch"
             plain
             dimColor
             onPress={async () => {
@@ -210,7 +217,7 @@ export const register: Register = on => {
               $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
             }}
           >
-            <Text size="footnote">⎇ {worktree}</Text>
+            <Text size="footnote">{branch ? '⎇ ' : ''}{label}</Text>
           </Button>
         )}
         <Box flexGrow={1} />
