@@ -16,11 +16,11 @@ A row above the prompt in the Claude Code desktop app.
 - **Context usage** on the right, drawn like the app's own Context panel: `N% used`, `tokens / window`, and the segmented bar (messages, MCP tools, system tools, the rest, the auto-compact buffer).
 - **Compact** runs `/compact`. It works between turns; mid-turn it says to wait.
 
-### Copy the path
+### Copy the branch
 
-Click the branch to copy the session's folder path. The label fades to a confirmation and back; no toast.
+Click the branch to copy its name (outside a repository, the folder's path). The label fades to a confirmation and back; no toast.
 
-![Path copied](desktop/context-bar/assets/row-copied.png)
+![Branch copied](desktop/context-bar/assets/row-copied.png)
 
 ### Cache warmth
 

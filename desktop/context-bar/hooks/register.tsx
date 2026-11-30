@@ -8,7 +8,7 @@ const cacheAtom = atom({ plugin: 'context-bar', key: 'cache' } as const, null)
 const nowAtom = atom({ plugin: 'context-bar', key: 'now' } as const, 0)
 const compactingAtom = atom({ plugin: 'context-bar', key: 'isCompacting' } as const, false)
 const breakdownAtom = atom({ plugin: 'context-bar', key: 'breakdown' } as const, null)
-// True for a moment after the folder's path is copied: the label says so.
+// True for a moment after the branch is copied: the label says so.
 const copiedAtom = atom({ plugin: 'context-bar', key: 'isCopied' } as const, false)
 // The git branch the session's folder is on; null outside a repository.
 const branchAtom = atom({ plugin: 'context-bar', key: 'branch' } as const, null)
@@ -118,18 +118,18 @@ function stackedBar(bd: Breakdown | null, pct: number, warmth: number) {
 }
 
 
-// "✓ Path copied", as an image that fades in, holds and fades out over
+// "✓ Branch copied" (or "✓ Path copied"), as an image that fades in, holds and fades out over
 // COPIED_MS: Text can't animate, an Svg's own CSS can. Not a Button, so it
 // draws no chip and no hover.
 const COPIED_MS = 1600
-function copiedNote(color: string) {
+function copiedNote(color: string, what: string) {
   const css =
     `text{font:12px -apple-system,system-ui,sans-serif;fill:${color};opacity:0;animation:f ${COPIED_MS}ms ease-in-out forwards}` +
     // In and out mirror each other: rise in from below, rise out above, same
     // length and easing.
     '@keyframes f{0%{opacity:0;transform:translateY(3px)}20%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-3px)}}' +
     '@media (prefers-reduced-motion:reduce){text{animation:none;opacity:1}}'
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="16" viewBox="0 0 110 16"><style>${css}</style><text x="8" y="12">✓ Path copied</text></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="16" viewBox="0 0 120 16"><style>${css}</style><text x="8" y="12">✓ ${what} copied</text></svg>`
 }
 
 export const register: Register = on => {
@@ -171,7 +171,7 @@ export const register: Register = on => {
     return result
   })
 
-  // Above the prompt: the branch (click copies the folder's path) on the left; on the
+  // Above the prompt: the branch (click copies its name) on the left; on the
   // right the native-style usage line, then a tray of Compact and the cache.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.surface !== 'desktop') return next(e)
@@ -199,7 +199,7 @@ export const register: Register = on => {
       <Box flexDirection="row" alignItems="center">
         {isCopied ? (
           <Box key="copied">
-            <Svg alt="Path copied" width={110} height={16} source={copiedNote(COPIED_COLOR)} />
+            <Svg alt={`${branch ? 'Branch' : 'Path'} copied`} width={120} height={16} source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')} />
           </Box>
         ) : (
           <Button
@@ -207,7 +207,8 @@ export const register: Register = on => {
             plain
             dimColor
             onPress={async () => {
-              const r = await $.ui.copy({ text: cwd, surface: e.surface })
+              // The branch name; outside a repository, the folder's path.
+              const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
               if (!r.isCopied) {
                 $.ui.toast(`Copy failed: ${r.reason}`)
                 return
