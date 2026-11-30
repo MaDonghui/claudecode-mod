@@ -156,12 +156,15 @@ function copiedNote(color: string, what: string) {
 // off it, a node at each end. A Button holds only text, so it sits beside;
 // it is part of the name, gone while the copied note shows.
 const iconSvg = (paths: string, color: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`
+// A branch: two ring nodes on the trunk, a third on a branch that curves in.
 const BRANCH_PATHS =
-  '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'
-// Outside a repository the label is the folder: a folder icon, same style.
+  '<circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/>' +
+  '<path d="M6 8v8"/><path d="M18 8v1.5a3.5 3.5 0 0 1-3.5 3.5H9.5A3.5 3.5 0 0 0 6 16.5"/>'
+// Outside a repository the label is the folder: a rounded folder, same style.
 const FOLDER_PATHS =
-  '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>'
+  '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.3 1.6.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>' +
+  '<path d="M3 10h18"/>'
 // The dim label's grey at rest, the full label's on hover.
 const ICON_DIM = '#a3a3a3'
 const ICON_LIT = '#ececec'
