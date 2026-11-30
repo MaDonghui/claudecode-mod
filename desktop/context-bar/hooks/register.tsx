@@ -150,7 +150,8 @@ function copiedNote(color: string, what: string) {
 }
 
 // A branch icon, in the dim label's grey: a trunk, a side branch curving
-// off it, a node at each end. A Button holds only text, so it sits beside.
+// off it, a node at each end. A Button holds only text, so it sits beside;
+// it is part of the name, gone while the copied note shows.
 const BRANCH_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'
@@ -221,7 +222,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="row" alignItems="center">
         <Box flexDirection="row" alignItems="center" gap={0.5}>
-          {branch && <Svg key="branch-icon" alt="Branch" width={14} height={14} source={BRANCH_ICON} />}
+          {branch && !isCopied && <Svg key="branch-icon" alt="Branch" width={14} height={14} source={BRANCH_ICON} />}
           {isCopied ? (
             <Box key="copied">
               <Svg
