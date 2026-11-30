@@ -16,6 +16,7 @@ A row above the prompt in the Claude Code desktop app.
 
   ![Outside a repository](desktop/context-bar/assets/row-folder.png)
 - **Context usage** on the right, drawn like the app's own Context panel: `N% used`, `tokens / window`, and the segmented bar (messages, MCP tools, system tools, the rest, the auto-compact buffer).
+- **`N% used`** is a button: click it to run `/context` for the full breakdown.
 - **Compact** runs `/compact`. It works between turns; mid-turn it says to wait.
 
 ### Copy the branch
