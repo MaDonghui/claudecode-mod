@@ -155,6 +155,10 @@ function copiedNote(color: string, what: string) {
 const BRANCH_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'
+// Outside a repository the label is the folder: a folder icon, same style.
+const FOLDER_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>'
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -221,7 +225,15 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="row" alignItems="center">
-        {branch && !isCopied && <Svg key="branch-icon" alt="Branch" width={12} height={12} source={BRANCH_ICON} />}
+        {!isCopied && (
+          <Svg
+            key="label-icon"
+            alt={branch ? 'Branch' : 'Folder'}
+            width={12}
+            height={12}
+            source={branch ? BRANCH_ICON : FOLDER_ICON}
+          />
+        )}
         {isCopied ? (
           <Box key="copied">
             <Svg

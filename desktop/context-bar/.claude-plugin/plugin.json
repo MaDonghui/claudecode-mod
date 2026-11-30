@@ -1,6 +1,6 @@
 {
   "name": "context-bar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Desktop: a row above the prompt with the git branch (click to copy it), the context-usage bar tinted by prompt-cache warmth, and a Compact button",
   "author": { "name": "MaDonghui" },
   "types": "./types/index.d.ts"
