@@ -17,9 +17,6 @@ const FIVE_MIN = 300_000
 const ONE_HOUR = 3_600_000
 
 const COPIED_COLOR = '#4caf6e'
-// The band's own colour: a hovered label keeps it, no chip, and lights its
-// icon and name together instead.
-const BAND_BG = '#252425'
 
 // Prompt-cache warmth, 0 to 1, shown as the bar's colour: full colour while
 // at least a third of the TTL is left (20 of 60 minutes), fading to grey
@@ -155,19 +152,6 @@ function copiedNote(color: string, what: string) {
 // A branch icon, in the dim label's grey: a trunk, a side branch curving
 // off it, a node at each end. A Button holds only text, so it sits beside;
 // it is part of the name, gone while the copied note shows.
-const iconSvg = (paths: string, color: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`
-// A branch: two ring nodes on the trunk, a third on a branch that curves in.
-const BRANCH_PATHS =
-  '<circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/>' +
-  '<path d="M6 8v8"/><path d="M18 8v1.5a3.5 3.5 0 0 1-3.5 3.5H9.5A3.5 3.5 0 0 0 6 16.5"/>'
-// Outside a repository the label is the folder: a rounded folder, same style.
-const FOLDER_PATHS =
-  '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6c.6 0 1.2.3 1.6.7L12 7h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>' +
-  '<path d="M3 10h18"/>'
-// The dim label's grey at rest, the full label's on hover.
-const ICON_DIM = '#a3a3a3'
-const ICON_LIT = '#ececec'
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -225,8 +209,9 @@ export const register: Register = on => {
     const cwd = await $.session.cwd()
     // The branch; outside a repository, the folder's name.
     const branch = await read($, branchAtom)
-    const paths = branch ? BRANCH_PATHS : FOLDER_PATHS
-    const label = branch ?? cwd.split('/').filter(Boolean).pop() ?? cwd
+    // A branch after a fork symbol; outside a repository, the folder's name
+    // after a slash, read as a path.
+    const label = branch ? `\u2442 ${branch}` : `/${cwd.split('/').filter(Boolean).pop() ?? ''}`
     const { Box, Text, Svg, Button } = $.ui.resolve(e)
 
     // Compact as the desktop's native button (a plain one shows only on hover),
@@ -235,49 +220,37 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="row" alignItems="center">
-        {/* The icon and the name are one control: hovering either brightens
-            both; no chip, so the row keeps its height. */}
-        <Box key="label" flexDirection="row" alignItems="center" gap={0.5}>
-          {!isCopied && (
-            <Box key="label-icon">
-              <Svg alt={branch ? 'Branch' : 'Folder'} width={12} height={12} source={iconSvg(paths, ICON_DIM)} />
-              {/* The lit icon, laid over the dim one and shown on hover. */}
-              <Box position="absolute" top={0} left={0} display="none" hover={{ scope: 'label', display: 'flex' }}>
-                <Svg alt="" width={12} height={12} source={iconSvg(paths, ICON_LIT)} />
-              </Box>
-            </Box>
-          )}
-          {isCopied ? (
-            <Box key="copied">
-              <Svg
-                alt={`${branch ? 'Branch' : 'Path'} copied`}
-                width={120}
-                height={16}
-                source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
-              />
-            </Box>
-          ) : (
-            <Button
-              key="branch"
-              plain
-              dimColor
-              hover={{ scope: 'label', backgroundColor: BAND_BG, dimColor: false }}
-              onPress={async () => {
-                // The branch name; outside a repository, the folder's path.
-                const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
-                if (!r.isCopied) {
-                  $.ui.toast(`Copy failed: ${r.reason}`)
-                  return
-                }
-                // Said in the label itself for a moment, no toast.
-                await update($, copiedAtom, () => true)
-                $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
-              }}
-            >
-              <Text size="footnote">{label}</Text>
-            </Button>
-          )}
-        </Box>
+        {/* The name is a plain button: the symbol is part of its text, so the
+            desktop's hover chip covers both. */}
+        {isCopied ? (
+          <Box key="copied">
+            <Svg
+              alt={`${branch ? 'Branch' : 'Path'} copied`}
+              width={120}
+              height={16}
+              source={copiedNote(COPIED_COLOR, branch ? 'Branch' : 'Path')}
+            />
+          </Box>
+        ) : (
+          <Button
+            key="branch"
+            plain
+            dimColor
+            onPress={async () => {
+              // The branch name; outside a repository, the folder's path.
+              const r = await $.ui.copy({ text: branch ?? cwd, surface: e.surface })
+              if (!r.isCopied) {
+                $.ui.toast(`Copy failed: ${r.reason}`)
+                return
+              }
+              // Said in the label itself for a moment, no toast.
+              await update($, copiedAtom, () => true)
+              $.clock.after(COPIED_MS, () => update($, copiedAtom, () => false))
+            }}
+          >
+            <Text size="footnote">{label}</Text>
+          </Button>
+        )}
         <Box flexGrow={1} />
         <Box flexDirection="row" alignItems="center" gap={2}>
           {/* The native Context panel's header: "% used" and the totals on one

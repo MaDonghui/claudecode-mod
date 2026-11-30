@@ -12,7 +12,7 @@ A row above the prompt in the Claude Code desktop app.
 
 ![context-bar](desktop/context-bar/assets/row.png)
 
-- **Branch** on the left, with a branch icon: the git branch the session is on. Outside a repository it shows the folder's name with a folder icon instead.
+- **Branch** on the left as `⑂ branch`: the git branch the session is on. Outside a repository it shows the folder as `/folder-name` instead.
 
   ![Outside a repository](desktop/context-bar/assets/row-folder.png)
 - **Context usage** on the right, drawn like the app's own Context panel: `N% used`, `tokens / window`, and the segmented bar (messages, MCP tools, system tools, the rest, the auto-compact buffer).
@@ -20,7 +20,7 @@ A row above the prompt in the Claude Code desktop app.
 
 ### Copy the branch
 
-Click the branch to copy its name (outside a repository, the folder's path). The label fades to a confirmation and back; no toast.
+Click it to copy the branch name (outside a repository, the folder's full path). The label fades to a confirmation and back; no toast.
 
 ![Branch copied](desktop/context-bar/assets/row-copied.png)
 
