@@ -1,0 +1,14 @@
+{
+  "name": "claudecode-mode",
+  "description": "Mods for Claude Code",
+  "owner": {
+    "name": "MaDonghui"
+  },
+  "plugins": [
+    {
+      "name": "context-bar",
+      "source": "./desktop/context-bar",
+      "description": "Desktop: worktree, context-usage bar tinted by prompt-cache warmth, and a Compact button above the prompt"
+    }
+  ]
+}

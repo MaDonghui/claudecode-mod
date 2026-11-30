@@ -1,0 +1,7 @@
+{
+  "name": "context-bar",
+  "version": "1.0.0",
+  "description": "Desktop: a row above the prompt with the worktree (click to copy its path), the context-usage bar tinted by prompt-cache warmth, and a Compact button",
+  "author": { "name": "MaDonghui" },
+  "types": "./types/index.d.ts"
+}
