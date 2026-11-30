@@ -256,19 +256,7 @@ export const register: Register = on => {
               line, the segmented bar under them at the same width. */}
           <Box flexDirection="column" gap={0.25}>
             <Box flexDirection="row" justifyContent="space-between" gap={3}>
-              {/* Pressed, runs /context: its breakdown lands in the transcript.
-                  Not awaited: a press has 10s. */}
-              <Button
-                key="context"
-                plain
-                onPress={() => {
-                  void $.command
-                    .run({ command: 'context' })
-                    .catch(err => $.ui.toast(`/context failed: ${err instanceof Error ? err.message : String(err)}`))
-                }}
-              >
-                <Text size="footnote">{pct}% used</Text>
-              </Button>
+              <Text size="footnote">{pct}% used</Text>
               <Text size="footnote" dimColor>
                 {K(total)} / {K(max)}
               </Text>
