@@ -192,8 +192,16 @@ export const register: Register = on => {
 
   on('session.compact', async ($, e, next) => {
     const result = await next(e)
+    // Ahead-of-time work changes nothing yet; a subagent's transcript is its own.
+    if (e.trigger === 'precompute' || e.agentId !== undefined) return result
     await update($, compactingAtom, () => false)
-    await refresh($, true)
+    if (!result.skip) {
+      // This hook runs before the compacted conversation replaces the old one,
+      // so usage read here is still the old size, and the 10s refresh leaves
+      // the breakdown alone. Read it again once the swap has landed.
+      $.clock.after(1000, () => void refresh($, true))
+      $.clock.after(5000, () => void refresh($, true))
+    }
     return result
   })
 
